@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta charset="UTF-8">
+
+<title>Smart Agriculture AI</title>
+
+<style>
+
+body{
+
+font-family:Arial;
+
+background:#f4f8f4;
+
+margin:30px;
+
+}
+
+h1{
+
+text-align:center;
+
+color:#2e7d32;
+
+}
+
+.container{
+
+display:grid;
+
+grid-template-columns:repeat(3,1fr);
+
+gap:20px;
+
+margin-top:30px;
+
+}
+
+.card{
+
+background:white;
+
+padding:20px;
+
+border-radius:15px;
+
+box-shadow:0px 4px 10px rgba(0,0,0,.15);
+
+text-align:center;
+
+}
+
+.value{
+
+font-size:40px;
+
+font-weight:bold;
+
+color:#2e7d32;
+
+}
+
+.title{
+
+font-size:22px;
+
+margin-bottom:15px;
+
+font-weight:bold;
+
+}
+
+.summary{
+
+margin-top:30px;
+
+background:white;
+
+padding:25px;
+
+border-radius:15px;
+
+box-shadow:0px 4px 10px rgba(0,0,0,.15);
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:20px;
+
+}
+
+td{
+
+padding:10px;
+
+border-bottom:1px solid #ddd;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🌾 Smart Agriculture AI Dashboard</h1>
+
+<div class="container">
+
+<div class="card">
+
+<div class="title">Crop Health</div>
+
+<div class="value" id="crop_health">
+
+{{ fusion["Crop Health"] }}
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="title">Live Moisture</div>
+
+<div class="value" id="moisture">
+
+{{ sensor["moisture"] }} %
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="title">Temperature</div>
+
+<div class="value" id="temperature">
+
+{{ weather["Temperature"] }} °C
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="title">Humidity</div>
+
+<div class="value" id="humidity">
+
+{{ weather["Humidity"] }} %
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="title">Future Risk</div>
+
+<div class="value">
+
+<h2 id="future_risk">{{ fusion["future_risk"] }}</h2>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="title">Priority</div>
+
+<div class="value" id="priority">
+
+{{ fusion["Priority"] }}
+
+</div>
+</div>
+
+</div>
+
+<div class="summary">
+
+<h2>🤖 AI Recommendation</h2>
+
+<table>
+
+<tr>
+
+<td><b>Decision</b></td>
+
+<td id="decision">{{ fusion["fusion_decision"] }}</td>
+
+</tr>
+
+<tr>
+
+<td><b>Reason</b></td>
+
+<td>{{ fusion["reason"] }}</td>
+
+</tr>
+
+<tr>
+
+<td><b>Confidence</b></td>
+
+<td>{{ fusion["confidence"] }} %</td>
+
+</tr>
+
+<tr>
+
+<td><b>Irrigation</b></td>
+
+<td>{{ fusion["irrigation_required"] }}</td>
+
+</tr>
+
+<tr>
+
+<td><b>Estimated Water</b></td>
+
+<td>{{ "%.0f"|format(fusion["water_required"]) }} L</td>
+
+</tr>
+
+<tr>
+
+<td><b>Alerts</b></td>
+
+<td>{{ fusion["alerts"] }}</td>
+
+</tr>
+
+<tr>
+
+<td><b>Last Update</b></td>
+
+<td>{{ sensor["timestamp"] }}</td>
+
+</tr>
+
+</table>
+<br><br>
+
+<div class="summary">
+
+<h2>📈 Live Soil Moisture Trend</h2>
+
+<canvas id="moistureChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+const ctx = document.getElementById("moistureChart");
+
+const moistureChart = new Chart(ctx,{
+
+type:'line',
+
+data:{
+
+labels:[],
+
+datasets:[{
+
+label:"Live Soil Moisture",
+
+data:[],
+
+borderWidth:3,
+
+fill:false,
+
+tension:0.3
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+animation:false,
+
+scales:{
+
+y:{
+
+beginAtZero:true,
+
+max:100
+
+}
+
+}
+
+}
+
+});
+
+</script>
+
+
+</script>
+
+<script>
+
+async function updateDashboard(){
+
+    const response = await fetch("/live-data");
+
+    const data = await response.json();
+
+    document.getElementById("moisture").innerHTML = data.moisture + "%";
+
+    document.getElementById("temperature").innerHTML = data.temperature + "°C";
+
+    document.getElementById("humidity").innerHTML = data.humidity + "%";
+
+    document.getElementById("crop_health").innerHTML = data.crop_health + "%";
+
+    document.getElementById("decision").innerHTML = data.decision;
+
+    document.getElementById("priority").innerHTML = data.priority;
+
+    const now = new Date().toLocaleTimeString();
+
+    moistureChart.data.labels.push(now);
+    moistureChart.data.datasets[0].data.push(data.moisture);
+
+    if(moistureChart.data.labels.length>20){
+
+        moistureChart.data.labels.shift();
+
+        moistureChart.data.datasets[0].data.shift();
+
+    }
+
+    moistureChart.update();
+}
+
+setInterval(updateDashboard,1000);
+
+updateDashboard();
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>AgriFusion History</title>
+
+<style>
+
+body{
+
+    font-family:Arial;
+
+    background:#f4f4f4;
+
+    margin:30px;
+
+}
+
+h2{
+
+    color:#2d6a4f;
+
+}
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    background:white;
+
+}
+
+th{
+
+    background:#2d6a4f;
+
+    color:white;
+
+    padding:12px;
+
+}
+
+td{
+
+    padding:10px;
+
+    border-bottom:1px solid #ddd;
+
+    text-align:center;
+
+}
+
+tr:hover{
+
+    background:#f2f2f2;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>🌱 AgriFusion Analysis History</h2>
+
+<table>
+
+<tr>
+
+<th>Time</th>
+<th>Crop</th>
+<th>Health</th>
+<th>Decision</th>
+<th>Priority</th>
+<th>Risk</th>
+
+</tr>
+
+{% for row in history %}
+
+<tr>
+
+<td>{{row.timestamp}}</td>
+
+<td>{{row.crop}}</td>
+
+<td>{{row.crop_health}}%</td>
+
+<td>{{row.fusion_decision}}</td>
+
+<td>{{row.priority}}</td>
+
+<td>{{row.future_risk}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+
+</html>
