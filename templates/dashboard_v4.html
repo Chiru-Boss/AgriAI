@@ -249,6 +249,144 @@ footer{margin-top:34px;font-size:11px;letter-spacing:2px;text-transform:uppercas
     .chart-box{height:240px}
     .ledger{grid-template-columns:1fr}
 }
+.modal{
+
+display:none;
+
+position:fixed;
+
+left:0;
+top:0;
+
+width:100%;
+height:100%;
+
+background:rgba(0,0,0,.55);
+
+backdrop-filter:blur(8px);
+
+z-index:9999;
+
+}
+
+.modal-content{
+
+width:600px;
+
+margin:60px auto;
+
+background:#1a1f2d;
+
+padding:30px;
+
+border-radius:20px;
+
+color:white;
+
+}
+
+.analyze-btn{
+
+padding:14px 28px;
+
+font-size:18px;
+
+border:none;
+
+border-radius:12px;
+
+cursor:pointer;
+
+background:#2ecc71;
+
+color:white;
+
+}
+
+#closeModal{
+
+float:right;
+
+font-size:28px;
+
+cursor:pointer;
+
+}
+
+.analyze-btn{
+
+position:fixed;
+
+bottom:30px;
+
+right:30px;
+
+padding:16px 28px;
+
+background:#305b45;
+
+color:white;
+
+border:none;
+
+cursor:pointer;
+
+border-radius:10px;
+
+font-size:16px;
+
+z-index:999;
+
+}
+
+.modal{
+
+display:none;
+
+position:fixed;
+
+top:0;
+
+left:0;
+
+width:100%;
+
+height:100%;
+
+background:rgba(0,0,0,.55);
+
+backdrop-filter:blur(8px);
+
+z-index:9999;
+
+}
+
+.modal-content{
+
+background:white;
+
+width:520px;
+
+max-width:90%;
+
+margin:90px auto;
+
+padding:30px;
+
+border-radius:15px;
+
+}
+
+.close{
+
+float:right;
+
+font-size:28px;
+
+cursor:pointer;
+
+}
+
 </style>
 </head>
 <body>
@@ -401,6 +539,51 @@ footer{margin-top:34px;font-size:11px;letter-spacing:2px;text-transform:uppercas
         </div>
 
     </div>
+
+    <div style="text-align:center;margin-top:30px;">
+
+        <button id="analyzeBtn" class="analyze-btn">
+            📷 Analyze Crop
+        </button>
+
+    </div>
+
+<button id="analyzeBtn" class="analyze-btn">
+    Analyze Crop
+</button>
+
+<div id="uploadModal" class="modal">
+
+    <div class="modal-content">
+
+        <span id="closeModal" class="close">&times;</span>
+
+        <h2>Crop Analysis</h2>
+
+        <form id="uploadForm">
+
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                required
+            >
+
+            <br><br>
+
+            <button type="submit">
+                Analyze
+            </button>
+
+        </form>
+
+        <br>
+
+        <div id="analysisResult"></div>
+
+    </div>
+
+</div>
 
     <footer>
         <span>Printed continuously by the AI Engine</span>
@@ -619,7 +802,113 @@ seed();
 render();
 updateDashboard();
 setInterval(updateDashboard, 1000);
-</script>
+// ----------------------------
+// Upload Popup
+// ----------------------------
 
+window.onload=function(){
+
+    const modal=document.getElementById("uploadModal");
+
+    document.getElementById("analyzeBtn").onclick=function(){
+
+        modal.style.display="block";
+
+    };
+
+    document.getElementById("closeModal").onclick=function(){
+
+        modal.style.display="none";
+
+    };
+
+};
+
+document.getElementById("closeModal").onclick=function(){
+
+    modal.style.display="none";
+
+}
+
+document.getElementById("uploadForm").onsubmit=async function(e){
+
+    e.preventDefault();
+
+    let formData=new FormData();
+
+    formData.append(
+        "image",
+        document.getElementById("imageInput").files[0]
+    );
+
+    let response=await fetch("/upload-analysis",{
+
+        method:"POST",
+
+        body:formData
+
+    });
+
+    let data=await response.json();
+
+    document.getElementById("analysisResult").innerHTML=`
+
+    <h2>${data.crop}</h2>
+
+    <br>
+
+    Disease : ${data.disease}<br><br>
+
+    Severity : ${data.severity}%<br><br>
+
+    Medicine : ${data.medicine}<br><br>
+
+    Fertilizer : ${data.fertilizer}<br><br>
+
+    Priority : ${data.priority}
+
+    `;
+
+}
+</script>
+<div id="uploadModal" class="modal">
+
+    <div class="modal-content">
+
+        <span id="closeModal">&times;</span>
+
+        <h2>Analyze Crop</h2>
+
+        <br>
+
+        <form
+            id="uploadForm"
+            enctype="multipart/form-data">
+
+            <input
+                type="file"
+                id="imageInput"
+                name="image"
+                accept="image/*">
+
+            <br><br>
+
+            <button type="submit">
+                Analyze
+            </button>
+
+        </form>
+
+        <hr><br>
+
+        <div id="analysisResult">
+
+            Waiting for Image...
+
+        </div>
+
+    </div>
+
+</div>
 </body>
 </html>

@@ -31,7 +31,11 @@ from ai.severity_estimator import estimate_severity
 from ai.recommendation_engine import get_recommendation
 
 
-def run_ai_detection(image_path,capture_source="manual_upload"):
+def run_ai_detection(
+    image_path,
+    capture_source="manual_upload",
+    save_to_database=True
+):
     pipeline_start = time.time()
     """
     Complete AI Pipeline

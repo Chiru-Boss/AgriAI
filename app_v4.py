@@ -6,7 +6,7 @@ from flask import request
 from flask import jsonify
 from flask import redirect
 from flask import url_for
-
+from flask import send_file
 import os
 from werkzeug.utils import secure_filename
 
@@ -63,6 +63,10 @@ def home():
         "SELECT * FROM fusion_data ORDER BY id DESC LIMIT 1"
     ).fetchone()
 
+    ai = conn.execute(
+        "SELECT * FROM ai_detection ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    
     conn.close()
     if sensor is None:
         sensor = {
@@ -82,6 +86,16 @@ def home():
             "fusion_decision": "Waiting...",
             "priority": "-",
             "water_required": 0
+        }
+
+    if ai is None:
+        ai = {
+            "disease": "Waiting...",
+            "severity": 0,
+            "medicine": "-",
+            "fertilizer": "-",
+            "priority": "-",
+            "future_risk": "-"
         }
     conn = sqlite3.connect("farm.db")
 
@@ -110,17 +124,22 @@ def home():
 
     return render_template(
 
-        "dashboard_v4.html",
+        "dashboard_v4_ready.html",
 
         sensor=sensor,
 
         weather=weather,
 
         fusion=fusion,
+
+        ai=ai,
+
         labels=json.dumps(labels),
+
         values=json.dumps(values)
 
     )
+
 
 @app.route("/live-data")
 def live_data():
@@ -140,9 +159,13 @@ def live_data():
         "SELECT * FROM fusion_data ORDER BY id DESC LIMIT 1"
     ).fetchone()
 
+    ai = conn.execute(
+    "SELECT * FROM ai_detection ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+
     conn.close()
 
-    if sensor is None or weather is None or fusion is None:
+    if sensor is None or weather is None or fusion is None or ai is None:
 
         return {
             "status": False,
@@ -169,9 +192,17 @@ def live_data():
 
         "crop_health": int(fusion["crop_health"]),
 
-        "decision": fusion["fusion_decision"],
+        "decision": ai["disease"],
 
-        "priority": fusion["priority"]
+        "priority": ai["priority"],
+
+        "severity": ai["severity"],
+
+        "medicine": ai["medicine"],
+
+        "fertilizer": ai["fertilizer"],
+
+        "future_risk": ai["future_risk"]
 
     }
 
@@ -184,25 +215,41 @@ def ai_analysis():
 def history():
 
     conn = sqlite3.connect("farm.db")
+
     conn.row_factory = sqlite3.Row
 
-    fusion_history = conn.execute("""
+    history = conn.execute("""
 
-        SELECT *
+    SELECT
 
-        FROM fusion_data
+    timestamp,
 
-        ORDER BY id DESC
+    crop_name,
 
-        LIMIT 50
+    crop_health,
+
+    fusion_decision,
+
+    priority,
+
+    future_risk
+
+    FROM fusion_data
+
+    ORDER BY id DESC
+
+    LIMIT 100
 
     """).fetchall()
 
     conn.close()
 
     return render_template(
+
         "history.html",
-        history=fusion_history
+
+        history=history
+
     )
 
 @app.route("/settings")
@@ -217,20 +264,22 @@ def generate_frames():
     while True:
 
         frame = picam2.capture_array()
+
         frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+
         latest_frame = frame.copy()
 
         _, buffer = cv2.imencode(".jpg", frame)
 
-        frame = buffer.tobytes()
-
         yield (
             b'--frame\r\n'
-            b'Content-Type: image/jpeg\r\n\r\n' +
-            frame +
+            b'Content-Type: image/jpeg\r\n\r\n'
+            + buffer.tobytes() +
             b'\r\n'
         )
 
+        time.sleep(0.03)
+        
 def ai_loop():
 
     global latest_result
@@ -259,6 +308,28 @@ def video_feed():
         mimetype="multipart/x-mixed-replace; boundary=frame"
     )
 
+@app.route("/upload-analysis", methods=["POST"])
+def upload_analysis():
+
+    file = request.files["image"]
+
+    filename = secure_filename(file.filename)
+
+    path = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        filename
+    )
+
+    file.save(path)
+
+    result = run_ai_detection(
+        path,
+        capture_source="manual_upload",
+        save_to_database=False
+    )
+
+    return jsonify(result)
+    
 if __name__ == "__main__":
 
     threading.Thread(
