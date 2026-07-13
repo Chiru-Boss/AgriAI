@@ -66,7 +66,7 @@ def home():
     ai = conn.execute(
         "SELECT * FROM ai_detection ORDER BY id DESC LIMIT 1"
     ).fetchone()
-    
+
     conn.close()
     if sensor is None:
         sensor = {
@@ -192,6 +192,8 @@ def live_data():
 
         "crop_health": int(fusion["crop_health"]),
 
+        "crop": ai["crop"],
+        
         "decision": ai["disease"],
 
         "priority": ai["priority"],

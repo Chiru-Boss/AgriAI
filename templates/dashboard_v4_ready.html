@@ -523,7 +523,7 @@ footer{margin-top:34px;font-size:11px;letter-spacing:2px;text-transform:uppercas
             </div>
 
             <div class="decision-line" id="decision">
-                {{ ai["disease"] }}
+                {{ ai["crop"] }} • {{ ai["disease"] }}
             </div>
 
             <div class="note-row">
@@ -796,7 +796,7 @@ async function updateDashboard(){
         live.crop_health = parseFloat(d.crop_health) || 0;
         live.rain        = parseFloat(d.rain ?? d.rain_probability) || 0;
 
-        document.getElementById("decision").textContent = d.decision;
+        document.getElementById("decision").textContent = d.crop + " • " + d.decision;
         document.getElementById("priority").textContent = d.priority;
         document.getElementById("severity").textContent =d.severity + " %";
         document.getElementById("medicine").textContent =d.medicine;
@@ -843,6 +843,16 @@ setInterval(updateDashboard, 1000);
         <h2>Crop Analysis History</h2>
         <form id='uploadForm'>
             <input id='imageInput' type='file' accept='image/*' required><br><br>
+            <img
+                id="previewImage"
+                style="
+                    display:none;
+                    width:220px;
+                    margin:15px auto;
+                    border-radius:10px;
+                    border:2px solid #b9a27b;
+                "
+            >
             <button type="submit">Analyze</button>
         </form>
         <div id='analysisResult'></div>
@@ -856,6 +866,27 @@ window.addEventListener('DOMContentLoaded',()=>{
     document.getElementById('analyzeBtn').onclick=()=>m.style.display='block';
     document.getElementById('closeModal').onclick=()=>m.style.display='none';
     window.onclick=e=>{if(e.target===m)m.style.display='none'};
+    document.getElementById("imageInput").onchange=function(){
+
+        const file=this.files[0];
+
+        if(!file) return;
+
+        const reader=new FileReader();
+
+        reader.onload=function(e){
+
+            const img=document.getElementById("previewImage");
+
+            img.src=e.target.result;
+
+            img.style.display="block";
+
+        };
+
+        reader.readAsDataURL(file);
+
+    };
     document.getElementById('uploadForm').onsubmit=async e=>{
         e.preventDefault();
         let f=new FormData();
@@ -871,6 +902,12 @@ window.addEventListener('DOMContentLoaded',()=>{
         }
 
         let d = await r.json();
+        if(d.detection_image){
+
+            document.getElementById("previewImage").src =
+                "/" + d.detection_image + "?t=" + Date.now();
+
+        }
         document.getElementById('analysisResult').innerHTML=`<b>Crop:</b> ${d.crop}<br><b>Disease:</b> ${d.disease}<br><b>Severity:</b> ${d.severity}%<br><b>Medicine:</b> ${d.medicine}<br><b>Fertilizer:</b> ${d.fertilizer}<br><b>Priority:</b> ${d.priority}`;
     };
 });
