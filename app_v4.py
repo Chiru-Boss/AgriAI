@@ -124,7 +124,7 @@ def home():
 
     return render_template(
 
-        "dashboard_v4_ready.html",
+        "dashboard_v5.html",
 
         sensor=sensor,
 
@@ -248,7 +248,7 @@ def history():
 
     return render_template(
 
-        "history.html",
+        "history2.html",
 
         history=history
 

@@ -11,11 +11,11 @@ print("Weather Simulator Started...")
 
 while True:
 
-    temperature = random.randint(24, 40)
+    temperature = random.randint(33, 36)
 
     humidity = random.randint(35, 95)
 
-    rain_probability = random.randint(0, 100)
+    rain_probability = random.randint(0, 40)
 
     wind_speed = random.randint(1, 25)
 

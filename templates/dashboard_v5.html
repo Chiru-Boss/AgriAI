@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Field Almanac — Smart Agriculture AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ============================================================
+   FIELD ALMANAC — botanical print design
+   Paper warmth = comfort & honesty · Ink green = nature & trust
+   Terracotta = earth & action · Slate blue = water & calm
+   Amber sun = warmth & vitality (dims to grey when cold)
+============================================================ */
+:root{
+    --paper:#f4f0e4;
+    --paper-2:#ece6d4;
+    --paper-3:#e3dcc6;
+    --ink:#1d2b22;
+    --ink-soft:#4a5c50;
+    --moss:#3e6b4f;
+    --terracotta:#bf5b3b;
+    --amber:#b8892e;
+    --water:#3d7a8c;
+    --line:#c9c0a8;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:var(--moss);color:var(--paper)}
+
+body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Mono',monospace;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* paper grain */
+body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* drifting pollen motes */
+#pollen{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{max-width:1500px;margin:auto;padding:28px 34px 60px;position:relative;z-index:1}
+
+/* ============ ENTRANCE ANIMATIONS ============ */
+@keyframes riseIn{
+    from{opacity:0;transform:translateY(26px)}
+    to{opacity:1;transform:translateY(0)}
+}
+.masthead,.ticker,.narrative{opacity:0;animation:riseIn .8s ease forwards}
+.ticker{animation-delay:.15s}
+.narrative{animation-delay:.3s}
+.tile{opacity:0;animation:riseIn .7s ease forwards}
+.tile:nth-child(1){animation-delay:.40s}
+.tile:nth-child(2){animation-delay:.48s}
+.tile:nth-child(3){animation-delay:.56s}
+.tile:nth-child(4){animation-delay:.64s}
+.tile:nth-child(5){animation-delay:.72s}
+.tile:nth-child(6){animation-delay:.80s}
+.tile:nth-child(7){animation-delay:.88s}
+.tile:nth-child(8){animation-delay:.96s}
+footer{opacity:0;animation:riseIn .8s ease 1.05s forwards}
+
+/* ============ MASTHEAD ============ */
+.masthead{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    border-bottom:3px double var(--ink);padding-bottom:18px;flex-wrap:wrap;
+}
+.masthead h1{
+    font-family:'Fraunces',serif;font-weight:900;font-size:clamp(34px,4.5vw,56px);
+    letter-spacing:-1px;line-height:1;position:relative;display:inline-block;
+}
+.masthead h1 em{font-style:italic;font-weight:400;color:var(--moss)}
+.masthead h1::after{
+    content:"";position:absolute;left:0;bottom:-6px;height:3px;width:0;
+    background:var(--terracotta);animation:drawLine 1.4s ease .6s forwards;
+}
+@keyframes drawLine{to{width:100%}}
+.masthead .sub{margin-top:12px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--ink-soft)}
+.pips{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.pip{display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--ink);border-radius:2px;
+    transition:background .3s}
+.pip:hover{background:var(--paper-2)}
+.pip .dot{width:8px;height:8px;border-radius:50%;background:var(--moss);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
+
+/* ============ TICKER ============ */
+.ticker{
+    border-bottom:1px solid var(--ink);overflow:hidden;white-space:nowrap;
+    padding:9px 0;font-size:12px;letter-spacing:2px;text-transform:uppercase;
+}
+.ticker-track{display:inline-block;animation:scroll 28s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker b{color:var(--terracotta)}
+.ticker span{margin:0 26px}
+
+/* ============ NARRATIVE ============ */
+.narrative{padding:44px 0 38px;border-bottom:1px solid var(--line)}
+.narrative .kicker{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--terracotta);margin-bottom:14px}
+.narrative p{
+    font-family:'Fraunces',serif;font-weight:300;
+    font-size:clamp(24px,3.2vw,42px);line-height:1.25;max-width:1050px;
+    transition:opacity .45s ease;
+}
+.narrative p.fading{opacity:0}
+.narrative p strong{font-weight:600;color:var(--moss)}
+.narrative p .accent{font-style:italic;color:var(--terracotta)}
+
+/* ============ BENTO GRID ============ */
+.grid{
+    display:grid;gap:1px;background:var(--line);
+    border:1px solid var(--line);margin-top:38px;
+    grid-template-columns:repeat(6,1fr);
+}
+.tile{background:var(--paper);padding:26px;position:relative;min-height:210px;display:flex;flex-direction:column;
+    transition:background .3s, box-shadow .35s, transform .35s}
+.tile:hover{background:var(--paper-2);transform:translateY(-4px);box-shadow:0 14px 30px rgba(29,43,34,.12);z-index:2}
+.tile .label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between}
+.tile .label .idx{color:var(--line)}
+
+.t-moist,.t-health{grid-column:span 2}
+.t-temp,.t-hum{grid-column:span 1}
+.t-rain{grid-column:span 2}
+.t-chart{grid-column:span 4}
+.t-ai{grid-column:span 2}
+.t-camera{
+    grid-column:span 3;
+}
+
+.t-weather{
+    grid-column:span 3;
+}
+.t-weather{grid-column:span 6}
+
+/* value pulse on data tick */
+@keyframes tickPulse{
+    0%{color:var(--terracotta);transform:scale(1.04)}
+    100%{color:inherit;transform:scale(1)}
+}
+.ticked{animation:tickPulse .5s ease}
+
+/* ring gauges */
+.gauge{display:flex;align-items:center;gap:24px;flex:1;margin-top:12px}
+.gauge .rings{position:relative;width:130px;height:130px;flex-shrink:0}
+.gauge svg{width:130px;height:130px;transform:rotate(-90deg);display:block}
+.gauge .track{fill:none;stroke:var(--paper-3);stroke-width:10}
+.gauge .fill{fill:none;stroke:var(--moss);stroke-width:10;stroke-linecap:butt;
+    stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset 1s ease,stroke .6s}
+.gauge .halo{
+    position:absolute;inset:-9px;border-radius:50%;
+    border:1px dashed var(--line);
+    animation:spin 30s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gauge .rings{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.gauge .val{font-family:'Fraunces',serif;font-weight:900;font-size:52px;line-height:1}
+.gauge .val small{font-size:20px;font-weight:400;color:var(--ink-soft)}
+.gauge .cap{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);margin-top:8px}
+
+/* big numeral tiles */
+.numeral{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.numeral .val{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(44px,4vw,64px);line-height:.95}
+.numeral .val small{font-size:20px;font-weight:400;color:var(--ink-soft)}
+.numeral .cap{font-size:11px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;margin-top:10px}
+
+/* ============================================================
+   ☀️ WOODCUT SUN — temperature tile
+============================================================ */
+.t-temp{overflow:hidden}
+.sun-wrap{
+    position:absolute;top:44px;right:18px;width:74px;height:74px;
+    pointer-events:none;
+}
+.sun{
+    width:100%;height:100%;display:block;
+    transition:filter 1s ease, opacity 1s ease, transform 1s ease;
+}
+.sun .rays{
+    transform-origin:60px 60px;
+    animation:sunSpin 40s linear infinite;
+}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+.sun .ray{
+    stroke:var(--amber);stroke-width:4;stroke-linecap:round;
+    transition:stroke .8s, stroke-dashoffset .9s ease;
+    stroke-dasharray:22;
+    stroke-dashoffset:0;
+}
+.sun .core{
+    fill:var(--paper);stroke:var(--amber);stroke-width:4;
+    transition:fill .8s, stroke .8s;
+}
+.sun .face{
+    fill:none;stroke:var(--amber);stroke-width:2.5;stroke-linecap:round;
+    transition:stroke .8s, opacity .8s;
+}
+.sun .core-fill{
+    fill:var(--amber);opacity:0;transition:opacity .8s;
+}
+
+/* ---------- SUN STATES ---------- */
+.t-temp.sun-dim .sun{opacity:.35;filter:none}
+.t-temp.sun-dim .sun .rays{animation-duration:90s}
+.t-temp.sun-dim .sun .ray{stroke-dashoffset:16;stroke:#9a8f76}
+.t-temp.sun-dim .sun .core{stroke:#9a8f76}
+.t-temp.sun-dim .sun .face{stroke:#9a8f76;opacity:.5}
+
+.t-temp.sun-mild .sun{opacity:.65;filter:none}
+.t-temp.sun-mild .sun .rays{animation-duration:60s}
+.t-temp.sun-mild .sun .ray{stroke-dashoffset:9}
+
+.t-temp.sun-shine .sun{
+    opacity:1;
+    filter:drop-shadow(0 0 8px rgba(184,137,46,.45));
+}
+.t-temp.sun-shine .sun .rays{animation-duration:32s}
+.t-temp.sun-shine .sun .ray{stroke-dashoffset:0}
+.t-temp.sun-shine .sun .core-fill{opacity:.25}
+
+.t-temp.sun-blaze{background:#f0e3d2}
+.t-temp.sun-blaze .sun{
+    opacity:1;
+    filter:drop-shadow(0 0 14px rgba(191,91,59,.6));
+    animation:blazePulse 2.2s ease-in-out infinite;
+}
+@keyframes blazePulse{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.08)}
+}
+.t-temp.sun-blaze .sun .rays{animation-duration:14s}
+.t-temp.sun-blaze .sun .ray{stroke-dashoffset:0;stroke:var(--terracotta)}
+.t-temp.sun-blaze .sun .core{stroke:var(--terracotta)}
+.t-temp.sun-blaze .sun .face{stroke:var(--terracotta)}
+.t-temp.sun-blaze .sun .core-fill{opacity:.4;fill:var(--terracotta)}
+.t-temp.sun-blaze .val{color:var(--terracotta);transition:color .8s}
+
+.sun-cap{
+    font-family:'Fraunces',serif;font-style:italic;font-size:14px;
+    color:var(--ink-soft);margin-top:4px;transition:color .8s;
+}
+.t-temp.sun-blaze .sun-cap{color:var(--terracotta)}
+.t-temp.sun-shine .sun-cap{color:var(--amber)}
+
+/* rain tile */
+.t-rain{overflow:hidden}
+.rain-stage{flex:1;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.rain-state{font-family:'Fraunces',serif;font-style:italic;font-size:30px;margin-bottom:6px;transition:color .5s}
+.t-rain .val{font-family:'Fraunces',serif;font-weight:900;font-size:56px;line-height:1}
+.t-rain .val small{font-size:20px;font-weight:400;color:var(--ink-soft)}
+.t-rain .threshold-note{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);margin-top:10px}
+.drops{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}
+.t-rain.raining .drops{opacity:1}
+.t-rain.raining{background:#e7e9df}
+.t-rain.raining .rain-state{color:var(--water)}
+.drops i{
+    position:absolute;top:-12%;width:1px;height:14px;background:var(--water);opacity:.55;
+    animation:fall 1s linear infinite;
+}
+@keyframes fall{to{transform:translateY(340px)}}
+.cloud{
+    position:absolute;top:8px;right:-40px;font-size:26px;opacity:0;transition:opacity .6s;
+    animation:cloudDrift 14s linear infinite;
+}
+.t-rain.cloudy .cloud{opacity:.5}
+@keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(-260px)}}
+
+/* chart tile */
+.chart-box{position:relative;height:300px;margin-top:16px}
+.chart-box canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+
+/* AI note */
+.t-ai{background:var(--paper-2)}
+.note-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.note-row:last-child{border-bottom:none}
+.note-row .k{color:var(--ink-soft);letter-spacing:1px;text-transform:uppercase;font-size:11px;padding-top:2px}
+.note-row .v{text-align:right;max-width:60%}
+.decision-line{
+    font-family:'Fraunces',serif;font-weight:600;font-size:26px;line-height:1.2;
+    margin:16px 0 10px;color:var(--moss);
+}
+.stamp{
+    position:absolute;top:20px;right:20px;transform:rotate(6deg);
+    border:2px solid var(--terracotta);color:var(--terracotta);
+    padding:6px 14px;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;
+    border-radius:2px;opacity:.85;
+    animation:stampWobble 6s ease-in-out infinite;
+}
+@keyframes stampWobble{
+    0%,100%{transform:rotate(6deg)}
+    50%{transform:rotate(3deg) translateY(-2px)}
+}
+
+/* weather ledger */
+.ledger{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);margin-top:16px;border:1px solid var(--line)}
+.ledger div{background:var(--paper);padding:18px;transition:background .3s}
+.ledger div:hover{background:var(--paper-2)}
+.ledger .k{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+.ledger .v{font-family:'Fraunces',serif;font-size:21px;font-weight:600}
+
+footer{margin-top:34px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);
+    display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;gap:8px}
+
+@media(max-width:1100px){
+    .t-moist,.t-health{grid-column:span 3}
+    .t-temp,.t-hum{grid-column:span 3}
+    .t-rain,.t-chart,.t-ai{grid-column:span 6}
+    .ledger{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+    .wrap{padding:20px 16px 40px}
+    .t-moist,.t-health,.t-temp,.t-hum{grid-column:span 6}
+    .gauge{gap:16px}
+    .gauge .rings,.gauge svg{width:100px;height:100px}
+    .chart-box{height:240px}
+    .ledger{grid-template-columns:1fr}
+    .sun-wrap{width:60px;height:60px;top:40px;right:14px}
+}
+
+/* Original Analyze Button styling */
+#analyzeBtn{
+    position:fixed;
+    right:30px;
+    bottom:30px;
+    padding:14px 22px;
+    border-radius:30px;
+    background:#2e7d32;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    z-index:9999;
+}
+/* New History Button styling */
+#historyBtn{
+    position:fixed;
+    left:30px;
+    bottom:30px;
+    padding:12px 20px;
+    border-radius:4px;
+    background:var(--moss);
+    color:var(--paper);
+    border:1px solid var(--ink);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    cursor:pointer;
+    z-index:9999;
+    box-shadow:0 4px 12px rgba(29,43,34,0.15);
+    transition:background 0.3s;
+}
+#historyBtn:hover{
+    background:var(--ink);
+}
+
+#uploadModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:10000}
+#uploadCard{background:#fff;width:420px;max-width:90%;margin:8% auto;padding:24px;border-radius:16px}
+#closeModal{float:right;cursor:pointer;font-size:26px}
+/* ============================================================
+   LIGHT 3D AGRICULTURE UI LAYER
+   Cream = comfort and reliability
+   Sage = growth, health and trust
+   Sky blue = calm and water
+   Peach = gentle action and attention
+   Amber = warmth and vitality
+============================================================ */
+
+:root {
+    --paper: #fbfaf3;
+    --paper-2: #f1f7ed;
+    --paper-3: #dfedde;
+    --ink: #365346;
+    --ink-soft: #71867b;
+    --moss: #76a878;
+    --terracotta: #e2a078;
+    --amber: #e7c56f;
+    --water: #7db8c2;
+    --line: #d8e5d8;
+    --shadow-soft: rgba(75, 112, 82, .13);
+    --shadow-deep: rgba(75, 112, 82, .22);
+}
+
+/* Soft, bright background */
+body {
+    background:
+        radial-gradient(circle at 8% 8%, rgba(231, 197, 111, .20), transparent 25%),
+        radial-gradient(circle at 92% 12%, rgba(125, 184, 194, .16), transparent 24%),
+        radial-gradient(circle at 50% 100%, rgba(118, 168, 120, .14), transparent 32%),
+        var(--paper);
+    color: var(--ink);
+}
+
+body::before {
+    opacity: .16;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(circle at 20% 35%, rgba(118, 168, 120, .10) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 68%, rgba(226, 160, 120, .10) 0 2px, transparent 3px);
+    background-size: 150px 150px, 210px 210px;
+}
+
+.wrap {
+    max-width: 1560px;
+}
+
+/* Header refinement */
+.masthead {
+    border-bottom: 3px double #b8cdb9;
+}
+
+.masthead h1 em {
+    color: var(--moss);
+}
+
+.pip {
+    border-color: #b8cdb9;
+    background: rgba(255, 255, 255, .42);
+    box-shadow: 0 5px 14px rgba(75, 112, 82, .06);
+}
+
+.pip:hover {
+    background: var(--paper-2);
+}
+
+.ticker {
+    border-bottom-color: #bfd2c0;
+}
+
+.ticker b {
+    color: #c97856;
+}
+
+.narrative {
+    border-bottom-color: var(--line);
+}
+
+/* 3D Bento grid */
+.grid {
+    gap: 18px;
+    background: transparent;
+    border: 0;
+    margin-top: 38px;
+    perspective: 1700px;
+}
+
+.tile {
+    min-height: 220px;
+    border: 1px solid rgba(170, 199, 173, .72);
+    border-radius: 24px;
+    overflow: hidden;
+    background:
+        linear-gradient(145deg, rgba(255,255,255,.94), rgba(241,247,237,.90));
+    box-shadow:
+        0 8px 0 rgba(173, 202, 176, .24),
+        0 15px 30px var(--shadow-soft),
+        inset 0 1px 0 rgba(255,255,255,.96);
+    transform-style: preserve-3d;
+    transform:
+        translate3d(0, 0, 0)
+        rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg));
+    transition:
+        transform .22s ease,
+        box-shadow .28s ease,
+        background .28s ease;
+    will-change: transform;
+}
+
+.tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        linear-gradient(135deg, rgba(255,255,255,.50), transparent 38%),
+        linear-gradient(315deg, rgba(118,168,120,.07), transparent 45%);
+}
+
+.tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: .8;
+    background:
+        radial-gradient(
+            circle at var(--mx, 50%) var(--my, 50%),
+            rgba(255,255,255,.52),
+            transparent 32%
+        );
+}
+
+.tile:hover {
+    background:
+        linear-gradient(145deg, #ffffff, #edf7e9);
+    box-shadow:
+        0 12px 0 rgba(173, 202, 176, .25),
+        0 24px 42px var(--shadow-deep),
+        inset 0 1px 0 rgba(255,255,255,1);
+    transform:
+        translate3d(0, -8px, 18px)
+        rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg));
+}
+
+.tile > * {
+    position: relative;
+    z-index: 3;
+    transform: translateZ(18px);
+}
+
+.tile .label {
+    color: var(--ink-soft);
+}
+
+.tile .label .idx {
+    color: #a8c4aa;
+}
+
+.t-ai {
+    background:
+        linear-gradient(145deg, #fffdf3, #f8f0d9);
+    border-color: #e6d7aa;
+}
+
+.t-weather {
+    background:
+        linear-gradient(145deg, #f9ffff, #eaf5f4);
+}
+
+.t-camera {
+    background:
+        linear-gradient(145deg, #fbfff8, #edf6ed);
+}
+
+/* Floating depth for visual elements */
+.gauge .rings,
+.sun-wrap,
+.rain-stage,
+.chart-box,
+.numeral,
+.ledger,
+.note-row,
+.decision-line,
+.t-camera img {
+    transform: translateZ(28px);
+}
+
+.gauge .rings {
+    filter: drop-shadow(0 8px 8px rgba(88, 133, 92, .13));
+}
+
+.ledger {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(75, 112, 82, .08);
+}
+
+.ledger div {
+    background: rgba(255,255,255,.58);
+}
+
+.ledger div:hover {
+    background: #f3faee;
+}
+
+/* Bright, friendly controls */
+#historyBtn,
+#analyzeBtn {
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 1.5px;
+    border-radius: 18px;
+    color: var(--ink);
+    border: 1px solid #aac7ad;
+    box-shadow:
+        0 6px 0 rgba(173, 202, 176, .36),
+        0 12px 22px rgba(75, 112, 82, .14);
+    transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+}
+
+#historyBtn {
+    left: 28px;
+    bottom: 28px;
+    background: linear-gradient(135deg, #f4fbef, #dcefdc);
+}
+
+#analyzeBtn {
+    right: 28px;
+    bottom: 28px;
+    background: linear-gradient(135deg, #ffe8c9, #f5c998);
+    color: #70513d;
+}
+
+#historyBtn:hover,
+#analyzeBtn:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 9px 0 rgba(173, 202, 176, .30),
+        0 18px 28px rgba(75, 112, 82, .18);
+}
+
+#historyBtn:active,
+#analyzeBtn:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 rgba(173, 202, 176, .30);
+}
+
+/* Light upload modal */
+#uploadModal {
+    background: rgba(84, 119, 89, .16);
+    backdrop-filter: blur(12px);
+}
+
+#uploadCard {
+    background:
+        linear-gradient(145deg, #ffffff, #f1f8ed);
+    border: 1px solid #c9dfca;
+    box-shadow:
+        0 16px 0 rgba(173, 202, 176, .25),
+        0 30px 70px rgba(75, 112, 82, .22);
+    color: var(--ink);
+}
+
+#uploadCard input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed #a9c8ad;
+    border-radius: 12px;
+    background: #f8fcf5;
+    color: var(--ink-soft);
+}
+
+#uploadForm button {
+    padding: 11px 20px;
+    border: 1px solid #aac7ad;
+    border-radius: 14px;
+    background: #dcefdc;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 0 rgba(173, 202, 176, .35);
+}
+
+#uploadForm button:hover {
+    background: #cce6ce;
+}
+
+/* Responsive 3D grid */
+@media (max-width: 1100px) {
+    .t-moist,
+    .t-health,
+    .t-temp,
+    .t-hum {
+        grid-column: span 3;
+    }
+
+    .t-rain,
+    .t-chart,
+    .t-ai,
+    .t-camera,
+    .t-weather {
+        grid-column: span 6;
+    }
+}
+
+@media (max-width: 640px) {
+    .grid {
+        gap: 14px;
+    }
+
+    .tile,
+    .t-moist,
+    .t-health,
+    .t-temp,
+    .t-hum,
+    .t-rain,
+    .t-chart,
+    .t-ai,
+    .t-camera,
+    .t-weather {
+        grid-column: span 6;
+        border-radius: 20px;
+    }
+
+    #historyBtn {
+        left: 14px;
+        bottom: 18px;
+    }
+
+    #analyzeBtn {
+        right: 14px;
+        bottom: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+</head>
+<body>
+
+<canvas id="pollen"></canvas>
+
+<div class="wrap">
+
+    <!-- MASTHEAD -->
+    <div class="masthead">
+        <div>
+            <h1>The Field <em>Almanac</em></h1>
+            <div class="sub">Smart Agriculture AI · Daily Ledger of Soil &amp; Sky</div>
+        </div>
+        <div class="pips">
+            <div class="pip"><span class="dot"></span>ESP32</div>
+            <div class="pip"><span class="dot"></span>SQLite</div>
+            <div class="pip"><span class="dot"></span>AI Engine</div>
+            <div class="pip" id="clock">--:--:--</div>
+        </div>
+    </div>
+
+    <!-- LIVE TICKER -->
+    <div class="ticker">
+        <div class="ticker-track" id="ticker">
+            <span>Soil Moisture <b id="tk-m">{{ sensor["moisture"] }}%</b></span>
+            <span>Air Temp <b id="tk-t">{{ weather["temperature"] }}°C</b></span>
+            <span>Humidity <b id="tk-h">{{ weather["humidity"] }}%</b></span>
+            <span>Crop Health <b id="tk-c">{{ fusion["crop_health"] }}%</b></span>
+            <span>Rain Odds <b id="tk-r">{{ weather["rain_probability"] }}%</b></span>
+            <span>Condition <b>{{ weather["weather_condition"] }}</b></span>
+            <span>Soil Moisture <b id="tk-m2">{{ sensor["moisture"] }}%</b></span>
+            <span>Air Temp <b id="tk-t2">{{ weather["temperature"] }}°C</b></span>
+            <span>Humidity <b id="tk-h2">{{ weather["humidity"] }}%</b></span>
+            <span>Crop Health <b id="tk-c2">{{ fusion["crop_health"] }}%</b></span>
+            <span>Rain Odds <b id="tk-r2">{{ weather["rain_probability"] }}%</b></span>
+            <span>Condition <b>{{ weather["weather_condition"] }}</b></span>
+        </div>
+    </div>
+
+    <!-- NARRATIVE HEADLINE -->
+    <div class="narrative">
+        <div class="kicker">Today's Reading</div>
+        <p id="narrative">Gathering the field's first readings…</p>
+    </div>
+
+    <!-- BENTO GRID -->
+    <div class="grid">
+
+        <div class="tile t-moist">
+            <div class="label">Soil Moisture <span class="idx">01</span></div>
+            <div class="gauge">
+                <div class="rings">
+                    <div class="halo"></div>
+                    <svg viewBox="0 0 120 120">
+                        <circle class="track" cx="60" cy="60" r="54"/>
+                        <circle class="fill" id="g-moist" cx="60" cy="60" r="54"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="val"><span id="moisture">{{ sensor["moisture"] }}</span><small>%</small></div>
+                    <div class="cap" id="moist-cap">reading soil…</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tile t-health">
+            <div class="label">Crop Health <span class="idx">02</span></div>
+            <div class="gauge">
+                <div class="rings">
+                    <div class="halo"></div>
+                    <svg viewBox="0 0 120 120">
+                        <circle class="track" cx="60" cy="60" r="54"/>
+                        <circle class="fill" id="g-health" cx="60" cy="60" r="54"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="val"><span id="crop_health">{{ fusion["crop_health"] }}</span><small>%</small></div>
+                    <div class="cap" id="health-cap">assessing…</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ☀️ TEMPERATURE TILE WITH WOODCUT SUN -->
+        <div class="tile t-temp" id="tempTile">
+            <div class="label">Temp <span class="idx">03</span></div>
+
+            <!-- engraved sun -->
+            <div class="sun-wrap">
+                <svg class="sun" viewBox="0 0 120 120">
+                    <g class="rays">
+                        <line class="ray" x1="60" y1="26" x2="60" y2="6"/>
+                        <line class="ray" x1="77" y1="30.5" x2="87" y2="13.2"/>
+                        <line class="ray" x1="89.5" y1="43" x2="106.8" y2="33"/>
+                        <line class="ray" x1="94" y1="60" x2="114" y2="60"/>
+                        <line class="ray" x1="89.5" y1="77" x2="106.8" y2="87"/>
+                        <line class="ray" x1="77" y1="89.5" x2="87" y2="106.8"/>
+                        <line class="ray" x1="60" y1="94" x2="60" y2="114"/>
+                        <line class="ray" x1="43" y1="89.5" x2="33" y2="106.8"/>
+                        <line class="ray" x1="30.5" y1="77" x2="13.2" y2="87"/>
+                        <line class="ray" x1="26" y1="60" x2="6" y2="60"/>
+                        <line class="ray" x1="30.5" y1="43" x2="13.2" y2="33"/>
+                        <line class="ray" x1="43" y1="30.5" x2="33" y2="13.2"/>
+                    </g>
+                    <circle class="core" cx="60" cy="60" r="24"/>
+                    <circle class="core-fill" cx="60" cy="60" r="20"/>
+                    <g class="face">
+                        <circle cx="52" cy="55" r="1.6" fill="var(--amber)" stroke="none"/>
+                        <circle cx="68" cy="55" r="1.6" fill="var(--amber)" stroke="none"/>
+                        <path d="M52 66 Q60 72 68 66"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="numeral">
+                <div class="val"><span id="temperature">{{ weather["temperature"] }}</span><small>°C</small></div>
+                <div class="sun-cap" id="sunCap">reading the sky…</div>
+                <div class="cap">Ambient Air</div>
+            </div>
+        </div>
+
+        <div class="tile t-hum">
+            <div class="label">Humidity <span class="idx">04</span></div>
+            <div class="numeral">
+                <div class="val"><span id="humidity">{{ weather["humidity"] }}</span><small>%</small></div>
+                <div class="cap">Relative</div>
+            </div>
+        </div>
+
+        <div class="tile t-rain" id="rainTile">
+            <div class="label">Rain Outlook <span class="idx">05</span></div>
+            <div class="rain-stage">
+                <div class="drops" id="drops"></div>
+                <div class="cloud">☁️</div>
+                <div class="rain-state" id="rainState">Dry skies</div>
+                <div class="val"><span id="rain">{{ weather["rain_probability"] }}</span><small>%</small></div>
+                <div class="threshold-note">rain expected only at ≥ 60% probability</div>
+            </div>
+        </div>
+
+        <div class="tile t-chart">
+            <div class="label">Soil Moisture — Live Trace <span class="idx">06</span></div>
+            <div class="chart-box">
+                <canvas id="moistureChart"></canvas>
+            </div>
+        </div>
+
+        <div class="tile t-ai">
+
+            <div class="label">
+                Plant Doctor Report
+                <span class="idx">07</span>
+            </div>
+
+            <div class="stamp">
+                <span id="priority">{{ ai["priority"] }}</span>
+            </div>
+
+            <div class="decision-line" id="decision">
+                {{ ai["crop"] }} • {{ ai["disease"] }}
+            </div>
+
+            <div class="note-row">
+                <span class="k">Severity</span>
+                <span class="v" id="severity">
+                    {{ ai["severity"] }} %
+                </span>
+            </div>
+
+            <div class="note-row">
+                <span class="k">Medicine</span>
+                <span class="v" id="medicine">
+                    {{ ai["medicine"] }}
+                </span>
+            </div>
+
+            <div class="note-row">
+                <span class="k">Fertilizer</span>
+                <span class="v" id="fertilizer">
+                    {{ ai["fertilizer"] }}
+                </span>
+            </div>
+
+            <div class="note-row">
+                <span class="k">Future Risk</span>
+                <span class="v" id="future_risk">
+                    {{ ai["future_risk"] }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="tile t-camera">
+
+            <div class="label">
+                Live AI Detection
+                <span class="idx">08</span>
+            </div>
+
+            <img
+                src="/video_feed" 
+                width="100%"
+                style="
+                    width:100%;
+                    border-radius:12px;
+                    margin-top:15px;
+                    border:2px solid #2f6b4f;
+                "
+            >
+
+        </div>
+        <div class="tile t-weather">
+            <div class="label">Sky Ledger <span class="idx">08</span></div>
+            <div class="ledger">
+                <div><div class="k">Temperature</div><div class="v">{{ weather["temperature"] }}°C</div></div>
+                <div><div class="k">Humidity</div><div class="v">{{ weather["humidity"] }}%</div></div>
+                <div><div class="k">Rain Probability</div><div class="v">{{ weather["rain_probability"] }}%</div></div>
+                <div><div class="k">Condition</div><div class="v">{{ weather["weather_condition"] }}</div></div>
+                <div><div class="k">Last Update</div><div class="v">{{ weather["timestamp"] }}</div></div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <span>Printed continuously by the AI Engine</span>
+        <span>Vol. III — dashboard_v3</span>
+    </footer>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const RAIN_THRESHOLD = 60;
+const SUN_BLAZE = 35;
+const SUN_SHINE = 25;
+const SUN_MILD  = 15;
+const CIRC = 2 * Math.PI * 54;
+
+const live = { moisture:0, temperature:0, humidity:0, crop_health:0, rain:0 };
+const disp = { moisture:0, temperature:0, humidity:0, crop_health:0, rain:0 };
+
+function seed(){
+    live.moisture    = parseFloat(document.getElementById("moisture").textContent)    || 0;
+    live.temperature = parseFloat(document.getElementById("temperature").textContent) || 0;
+    live.humidity    = parseFloat(document.getElementById("humidity").textContent)    || 0;
+    live.crop_health = parseFloat(document.getElementById("crop_health").textContent) || 0;
+    live.rain        = parseFloat(document.getElementById("rain").textContent)        || 0;
+}
+
+/* ================= POLLEN MOTES ================= */
+(function(){
+    const c = document.getElementById("pollen");
+    const x = c.getContext("2d");
+    let W, H, motes = [];
+    function size(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+    addEventListener("resize", size); size();
+    for(let i=0;i<40;i++){
+        motes.push({
+            x:Math.random()*W, y:Math.random()*H,
+            r:.8+Math.random()*1.8, s:.15+Math.random()*.3,
+            a:Math.random()*Math.PI*2, o:.12+Math.random()*.18,
+            g:Math.random()<.5
+        });
+    }
+    (function loop(t){
+        requestAnimationFrame(loop);
+        x.clearRect(0,0,W,H);
+        motes.forEach(m=>{
+            m.y -= m.s;
+            m.x += Math.sin(t*.0006 + m.a)*.25;
+            if(m.y < -6){ m.y = H+6; m.x = Math.random()*W; }
+            x.beginPath();
+            x.arc(m.x, m.y, m.r, 0, Math.PI*2);
+            x.fillStyle = m.g ? `rgba(62,107,79,${m.o})` : `rgba(184,137,46,${m.o})`;
+            x.fill();
+        });
+    })(0);
+})();
+
+/* ================= CLOCK ================= */
+setInterval(()=>{ document.getElementById("clock").textContent = new Date().toLocaleTimeString(); }, 1000);
+
+/* ================= COUNT-UP TWEEN ================= */
+const numEls = {
+    moisture:    document.getElementById("moisture"),
+    temperature: document.getElementById("temperature"),
+    humidity:    document.getElementById("humidity"),
+    crop_health: document.getElementById("crop_health"),
+    rain:        document.getElementById("rain")
+};
+(function tween(){
+    requestAnimationFrame(tween);
+    for(const k in disp){
+        disp[k] += (live[k] - disp[k]) * .08;
+        const shown = Math.round(disp[k]*10)/10;
+        const txt = Number.isInteger(shown) ? shown : shown.toFixed(1);
+        if(numEls[k].textContent !== String(txt)) numEls[k].textContent = txt;
+    }
+})();
+
+function pulse(el){
+    el.classList.remove("ticked");
+    void el.offsetWidth;
+    el.classList.add("ticked");
+}
+
+/* ================= RING GAUGES ================= */
+function setGauge(id, pct, low, high){
+    const el = document.getElementById(id);
+    const p = Math.max(0, Math.min(100, pct));
+    el.style.strokeDashoffset = CIRC - (CIRC * p / 100);
+    el.style.stroke = p < low ? "var(--terracotta)" : p < high ? "var(--amber)" : "var(--moss)";
+}
+function caption(pct, low, high, words){
+    return pct < low ? words[0] : pct < high ? words[1] : words[2];
+}
+
+/* ================= ☀️ SUN TILE ================= */
+function updateSunTile(){
+    const tile = document.getElementById("tempTile");
+    const cap  = document.getElementById("sunCap");
+    const t = live.temperature;
+
+    tile.classList.remove("sun-dim","sun-mild","sun-shine","sun-blaze");
+
+    if(t >= SUN_BLAZE){
+        tile.classList.add("sun-blaze");
+        cap.textContent = "Sun blazing — heat stress risk";
+    } else if(t >= SUN_SHINE){
+        tile.classList.add("sun-shine");
+        cap.textContent = "Sun shining bright";
+    } else if(t >= SUN_MILD){
+        tile.classList.add("sun-mild");
+        cap.textContent = "Mild daylight";
+    } else {
+        tile.classList.add("sun-dim");
+        cap.textContent = "Sun resting — cool air";
+    }
+}
+
+/* ================= RAIN TILE ================= */
+const drops = document.getElementById("drops");
+for(let i=0;i<26;i++){
+    const d = document.createElement("i");
+    d.style.left = (Math.random()*100)+"%";
+    d.style.animationDelay = (Math.random()*1)+"s";
+    d.style.animationDuration = (0.7+Math.random()*0.7)+"s";
+    drops.appendChild(d);
+}
+function updateRainTile(){
+    const tile = document.getElementById("rainTile");
+    const state = document.getElementById("rainState");
+    tile.classList.toggle("raining", live.rain >= RAIN_THRESHOLD);
+    tile.classList.toggle("cloudy", live.rain >= 35 && live.rain < RAIN_THRESHOLD);
+    state.textContent =
+        live.rain >= 85 ? "Downpour likely" :
+        live.rain >= RAIN_THRESHOLD ? "Rain expected" :
+        live.rain >= 35 ? "Clouds gathering" : "Dry skies";
+}
+
+/* ================= NARRATIVE HEADLINE ================= */
+let lastNarrative = "";
+function updateNarrative(){
+    const m = live.moisture, h = live.crop_health, r = live.rain, t = live.temperature;
+    const soil = m < 30 ? "the soil runs <span class='accent'>thirsty</span>"
+               : m < 60 ? "the soil holds <strong>steady</strong>"
+               :          "the soil is <strong>well quenched</strong>";
+    const crop = h < 40 ? "crops are <span class='accent'>struggling</span>"
+               : h < 70 ? "crops are <strong>holding on</strong>"
+               :          "crops are <strong>thriving</strong>";
+    const sky  = r >= RAIN_THRESHOLD ? "and <strong>rain is on its way</strong> — hold the irrigation"
+               : r >= 35 ?             "with clouds gathering, though <span class='accent'>no rain is promised</span>"
+               : t >= SUN_BLAZE ?      "under a <span class='accent'>blazing sun</span> — shade and water matter"
+               :                       "under <span class='accent'>dry skies</span>";
+    const html = `At ${Math.round(t)}°C, ${soil}, ${crop}, ${sky}.`;
+    if(html === lastNarrative) return;
+    lastNarrative = html;
+    const p = document.getElementById("narrative");
+    p.classList.add("fading");
+    setTimeout(()=>{ p.innerHTML = html; p.classList.remove("fading"); }, 450);
+}
+
+/* ================= CHART ================= */
+const ctx = document.getElementById("moistureChart").getContext("2d");
+const grad = ctx.createLinearGradient(0,0,0,300);
+grad.addColorStop(0,"rgba(62,107,79,.28)");
+grad.addColorStop(1,"rgba(62,107,79,0)");
+
+const moistureChart = new Chart(ctx,{
+    type:"line",
+    data:{labels:[],datasets:[{
+        label:"Soil Moisture",data:[],
+        borderColor:"#3e6b4f",backgroundColor:grad,fill:true,
+        borderWidth:2,tension:.4,pointRadius:0
+    }]},
+    options:{
+        responsive:true,maintainAspectRatio:false,animation:false,
+        plugins:{legend:{display:false}},
+        scales:{
+            x:{ticks:{color:"#4a5c50",font:{family:"'IBM Plex Mono'",size:10}},grid:{color:"rgba(29,43,34,.06)"}},
+            y:{beginAtZero:true,max:100,ticks:{color:"#4a5c50",font:{family:"'IBM Plex Mono'",size:10}},grid:{color:"rgba(29,43,34,.06)"}}
+        }
+    }
+});
+
+/* ================= RENDER ALL ================= */
+function render(){
+    setGauge("g-moist",  live.moisture,    30, 60);
+    setGauge("g-health", live.crop_health, 40, 70);
+    document.getElementById("moist-cap").textContent  =
+        caption(live.moisture, 30, 60, ["critically dry","adequate","well saturated"]);
+    document.getElementById("health-cap").textContent =
+        caption(live.crop_health, 40, 70, ["needs attention","fair condition","flourishing"]);
+    updateSunTile();
+    updateRainTile();
+    updateNarrative();
+}
+
+/* ================= LIVE FETCH ================= */
+async function updateDashboard(){
+    try{
+        const res = await fetch("/live-data");
+        const d = await res.json();
+
+        const changed = live.moisture !== parseFloat(d.moisture);
+
+        live.moisture    = parseFloat(d.moisture)    || 0;
+        live.temperature = parseFloat(d.temperature) || 0;
+        live.humidity    = parseFloat(d.humidity)    || 0;
+        live.crop_health = parseFloat(d.crop_health) || 0;
+        live.rain        = parseFloat(d.rain ?? d.rain_probability) || 0;
+
+        document.getElementById("decision").textContent = d.crop + " • " + d.decision;
+        document.getElementById("priority").textContent = d.priority;
+        document.getElementById("severity").textContent =d.severity + " %";
+        document.getElementById("medicine").textContent =d.medicine;
+        document.getElementById("fertilizer").textContent =d.fertilizer;
+        document.getElementById("future_risk").textContent =d.future_risk;
+
+        if(changed) Object.values(numEls).forEach(pulse);
+
+        ["tk-m","tk-m2"].forEach(id=>document.getElementById(id).textContent = d.moisture+"%");
+        ["tk-t","tk-t2"].forEach(id=>document.getElementById(id).textContent = d.temperature+"°C");
+        ["tk-h","tk-h2"].forEach(id=>document.getElementById(id).textContent = d.humidity+"%");
+        ["tk-c","tk-c2"].forEach(id=>document.getElementById(id).textContent = d.crop_health+"%");
+        ["tk-r","tk-r2"].forEach(id=>document.getElementById(id).textContent = live.rain+"%");
+
+        const now = new Date().toLocaleTimeString();
+        moistureChart.data.labels.push(now);
+        moistureChart.data.datasets[0].data.push(d.moisture);
+        if(moistureChart.data.labels.length > 30){
+            moistureChart.data.labels.shift();
+            moistureChart.data.datasets[0].data.shift();
+        }
+        moistureChart.update();
+
+        render();
+    }catch(err){ console.log(err); }
+}
+
+seed();
+render();
+updateDashboard();
+setInterval(updateDashboard, 1000);
+</script>
+
+<!-- New History Button (Fixed to bottom left) -->
+<button id='historyBtn' onclick="window.open('/history', '_blank')">📘 History</button>
+
+<!-- Original Analyze Button (Fixed to bottom right) -->
+<button id='analyzeBtn'>🌿 Analyze Crop</button>
+
+<!-- Analysis Upload Modal (Tied to Analyze Crop button) -->
+<div id='uploadModal'>
+    <div id='uploadCard'>
+        <span id='closeModal'>&times;</span>
+        <h2>Crop Analysis History</h2>
+        <form id='uploadForm'>
+            <input id='imageInput' type='file' accept='image/*' required><br><br>
+            <img
+                id="previewImage"
+                style="
+                    display:none;
+                    width:220px;
+                    margin:15px auto;
+                    border-radius:10px;
+                    border:2px solid #b9a27b;
+                "
+            >
+            <button type="submit">Analyze</button>
+        </form>
+        <div id='analysisResult'></div>
+    </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+    const m=document.getElementById('uploadModal');
+    // Ensure the original analyze button opens the modal
+    document.getElementById('analyzeBtn').onclick=()=>m.style.display='block';
+    document.getElementById('closeModal').onclick=()=>m.style.display='none';
+    window.onclick=e=>{if(e.target===m)m.style.display='none'};
+    document.getElementById("imageInput").onchange=function(){
+
+        const file=this.files[0];
+
+        if(!file) return;
+
+        const reader=new FileReader();
+
+        reader.onload=function(e){
+
+            const img=document.getElementById("previewImage");
+
+            img.src=e.target.result;
+
+            img.style.display="block";
+
+        };
+
+        reader.readAsDataURL(file);
+
+    };
+    document.getElementById('uploadForm').onsubmit=async e=>{
+        e.preventDefault();
+        let f=new FormData();
+        f.append('image',document.getElementById('imageInput').files[0]);
+        let r = await fetch("/upload-analysis",{
+            method:"POST",
+            body:f
+        });
+
+        if(!r.ok){
+            alert("Upload Failed");
+            return;
+        }
+
+        let d = await r.json();
+        if(d.detection_image){
+
+            document.getElementById("previewImage").src =
+                "/" + d.detection_image + "?t=" + Date.now();
+
+        }
+        document.getElementById('analysisResult').innerHTML=`<b>Crop:</b> ${d.crop}<br><b>Disease:</b> ${d.disease}<br><b>Severity:</b> ${d.severity}%<br><b>Medicine:</b> ${d.medicine}<br><b>Fertilizer:</b> ${d.fertilizer}<br><b>Priority:</b> ${d.priority}`;
+    };
+});
+
+</script>
+<script>
+/* ============================================================
+   FRONTEND-ONLY 3D CARD TILT
+============================================================ */
+(function () {
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const finePointer = window.matchMedia(
+        "(pointer: fine)"
+    ).matches;
+
+    if (reduceMotion || !finePointer) return;
+
+    document.querySelectorAll(".tile").forEach(card => {
+        card.classList.add("tilt-card");
+
+        card.addEventListener("pointermove", event => {
+            const box = card.getBoundingClientRect();
+
+            const x = event.clientX - box.left;
+            const y = event.clientY - box.top;
+
+            const percentX = x / box.width;
+            const percentY = y / box.height;
+
+            const rotateY = (percentX - 0.5) * 7;
+            const rotateX = (0.5 - percentY) * 7;
+
+            card.style.setProperty("--rx", rotateX.toFixed(2) + "deg");
+            card.style.setProperty("--ry", rotateY.toFixed(2) + "deg");
+            card.style.setProperty("--mx", (percentX * 100).toFixed(1) + "%");
+            card.style.setProperty("--my", (percentY * 100).toFixed(1) + "%");
+        });
+
+        card.addEventListener("pointerleave", () => {
+            card.style.setProperty("--rx", "0deg");
+            card.style.setProperty("--ry", "0deg");
+            card.style.setProperty("--mx", "50%");
+            card.style.setProperty("--my", "50%");
+        });
+    });
+})();
+</script>
+</body>
+</html>

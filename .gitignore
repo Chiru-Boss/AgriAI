@@ -29,3 +29,4 @@ Thumbs.db
 *.tmp
 
 models/
+uploads/
